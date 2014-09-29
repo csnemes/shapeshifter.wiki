@@ -21,3 +21,17 @@ Create a Shapeshifter serializer and use the Serialize and Deserialize method.
         // ....
         var deserializedCustomer = serializer.Deserialize(storedFormat);
     }
+
+That's it.
+
+## Detecting structural changes
+
+## Handle structural changes
+Shapeshifter supports and detects many type of changes. Let's see them:
+
+1. Renaming the namespace of a class
+Shapeshifter refers to types by their name without the namespace so if you move your class around to a different namespace there's nothing to do, it will properly deserialize the old format. (As always choices has a consequences. Here you cannot have two Shapeshifter serializable class with the same name in different namespaces, which is a. a good trade of (at least in our experience) b. can be handled anyway (see advanced topics)).
+
+2. Changing the name of the class
+
+
