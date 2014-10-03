@@ -30,7 +30,7 @@ Taking snapshot is easy with the command line tool snapshot.exe (There's a publi
 
     snapshot.exe add -N:V1 -i:bin\debug\*.dll
 
-This command parses all dll files in the bin\debug folder and looks for types marked with Shapeshifter attribute as roots for serialization (Types used within the root type does not need the Shapeshifter attribute). It creates a snapshot of their structure and stores it in the history file.
+This command parses all dll files in the bin\debug folder and looks for types marked with **Shapeshifter** attribute as roots for serialization (Types referenced within the root type does not need the **Shapeshifter** attribute). It creates a snapshot of their structure and stores it in the history file.
 Using the switch -w will calculate the snapshot, but it will not add to the history file.
 Using the switch -f lets you specify the history file.
 
