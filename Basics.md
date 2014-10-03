@@ -25,7 +25,7 @@ Create a Shapeshifter serializer and use the Serialize and Deserialize method.
 That's it.
 
 ## Detecting structural changes
-Once you release your application a snapshot of the Shapeshifter serializable object structure must be taken. This will serve as a baseline for subsequent changes. (You should only take a snapshot when you know that there will be actual stored live(!) data using that version. Otherwise you end-up writing converters for interim test and preview releases.)
+Once you release your application a snapshot of the Shapeshifter serializable object structure must be taken. This will serve as a baseline for subsequent changes. (You should only take a snapshot when you know that there will be stored live(!) data using that version. Otherwise you end-up writing converters for interim test and preview releases.)
 Taking snapshot is easy with the command line tool snapshot.exe (There's a public API to reach the same functionality, see advanced scenarios for details.)
 
     snapshot.exe add -N:V1 -i:bin\debug\*.dll
