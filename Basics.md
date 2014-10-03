@@ -28,6 +28,11 @@ That's it.
 Once you release your application a snapshot of the Shapeshifter serializable object structure must be taken. This will serve as a baseline for subsequent changes. (You should only take a snapshot when you know that there will be actual stored live(!) data using that version. Otherwise you end-up writing converters for interim test and preview releases.)
 Taking snapshot is easy with the command line tool snapshot.exe (There's a public API to reach the same functionality, see advanced scenarios for details.)
 
+    snapshot.exe add -N:V1 -i:bin\debug\*.dll
+
+This command parses all dll files in the bin\debug folder and looks for types marked with Shapeshifter attribute as roots for serialization (Types used within the root type does not need the Shapeshifter attribute). It creates a snapshot of their structure and stores it in the history file.
+Using the switch -w will calculate the snapshot, but it will not add to the history file.
+Using the switch -f lets you specify the history file.
 
 ## Handle structural changes
 Shapeshifter supports and detects many type of changes. Let's see them:
