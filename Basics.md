@@ -72,7 +72,7 @@ The custom deserializer is a static method conforming to a signature and holding
         public static object DeserializerForOldVersion(IShapeshifterReader reader)
         {
             var builder = new InstanceBuilder<IndividualCustomer>();
-            builder.SetMember("Name", reader.Read<Address>("Name"));
+            builder.SetMember("Name", reader.Read<string>("Name"));
             builder.SetMember("HomeAddress", reader.Read<Address>("HomeAddress"));
             builder.SetMember("Orders", reader.Read<List<Order>>("Orders"));
             return builder.GetInstance();
