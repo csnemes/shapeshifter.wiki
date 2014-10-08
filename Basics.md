@@ -45,6 +45,46 @@ When you run the command above a list of differences will be presented:
 
 If you ran the command with the -v verbose switch the original structure will be displayed as well.
 
+Now you have to write a custom deserializer for this old version in order to be able to read old records. Let us assume that the original Customer contained the Name, Address and the list of Orders.
+
+    [Shapeshifter()]
+    [DataContract]
+    public class Customer
+    {
+        [DataMember] public string Name { get; set; }
+        [DataMember] public Address HomeAddress { get; set; }
+        [DataMember] public List<Order> Orders { get; set; }
+    }
+
+In version 2 you figured out that you need to differentiate between individual and company clients. So you made Customer abstract and created IndividualCustomer class as a child of Customer.
+
+    [Shapeshifter()]
+    [DataContract]
+    public class IndividualCustomer : Customer
+    {
+        [DataMember] public string Name { get; set; }
+        [DataMember] public Address HomeAddress { get; set; }
+    }
+
+The custom deserializer is a static method conforming to a signature and holding the **Deserializer** attribute. 
+
+        [Deserializer("Customer", 3353377449)]
+        public static object DeserializerForOldVersion(IShapeshifterReader reader)
+        {
+            var builder = new InstanceBuilder<IndividualCustomer>();
+            builder.SetMember("Name", reader.Read<Address>("Name"));
+            builder.SetMember("HomeAddress", reader.Read<Address>("HomeAddress"));
+            builder.SetMember("Orders", reader.Read<List<Order>>("Orders"));
+            return builder.GetInstance();
+        }
+
+Here through IShapeshifterReader you can access the individual fields/properties of the original Customer. Also with the help of InstanceBuilder class you can create an instance of the new IndividualCustomer and set its members. 
+In this scenario actual data holder properties have a public setter, so it is ok to create a new instance, set them directly and return the instance. The InstanceBuilder is just a helper as it can set private fields as well.
+Also you can pass the IShapeshifterReader directly to the builder which will fill fields/properties with matching names. 
+Having this custom deserializer ensures that you will be able to read serialized records in the old format.
+Please note that serialization always occurs using the latest structure so reading the old record and saving back actually upgrades it.
+In the Advanced section you can find more on how and where to define custom deserializers.
+
 ## Handle structural changes
 Shapeshifter supports and detects many type of changes. Let's see them:
 
