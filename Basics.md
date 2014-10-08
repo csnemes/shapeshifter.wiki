@@ -34,6 +34,17 @@ This command parses all dll files in the bin\debug folder and looks for types ma
 Using the switch -w will calculate the snapshot, but it will not add to the history file.
 Using the switch -f lets you specify the history file.
 
+Now you have a baseline and you can start to develop a new release probably with structural changes, renames, etc.
+Running the tool in compare mode will let you known what are the differences compared to the base release, so you can handle them.
+
+    snapshot.exe compare -i:bin\debug\*.dll
+
+When you run the command above a list of differences will be presented:
+
+    Compared to snapshot V1 the deserializer for type Customer with version 3353377449 is missing.
+
+If you ran the command with the -v verbose switch the original structure will be displayed as well.
+
 ## Handle structural changes
 Shapeshifter supports and detects many type of changes. Let's see them:
 
