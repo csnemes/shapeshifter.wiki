@@ -88,9 +88,49 @@ In the Advanced section you can find more on how and where to define custom dese
 ## Handle structural changes
 Shapeshifter supports and detects many type of changes. Let's see them:
 
-1. Renaming the namespace of a class
+### Renaming the namespace of a class
 Shapeshifter refers to types by their name without the namespace so if you move your class around to a different namespace there's nothing to do, it will properly deserialize the old format. (As always choices has a consequences. Here you cannot have two Shapeshifter serializable class with the same name in different namespaces, which is a. a good trade of (at least in our experience) b. can be handled anyway (see advanced topics)).
 
-2. Changing the name of the class
+### Changing the name of the class
+A custom deserializer should be written for the old name and version like:
+
+    [Deserializer("Customer", 3353377449)]
+    public static object DeserializerForOldVersion(IShapeshifterReader reader)
+    {
+        var builder = new InstanceBuilder<IndividualCustomer>(reader);
+        return builder.GetInstance();
+    }
+
+As no field name changes took place InstanceBuilder can automatically fill the new instance.
+
+### Changing the name of a field
+Within the custom deserializer you can read back the value using the old name and set it using the new name
+
+    var builder = new InstanceBuilder<NewClass>();
+    builder.SetMember("NewName", reader.Read<string>("Name"));
+
+### Changing the type of a field
+Within the custom deserializer you can read back the value using the old name do your conversion and set it using the new name
+
+    var oldValue = reader.Read<string>("Age");
+    var newValue = Int32.Parse(oldValue);
+    builder.SetMember("Age", newValue);
+
+### Removal of a type from the structure
+Let's assume that in the old structure there was a type called Address which was used in Customer but now removed and replaced with a string representing the address (I know, I know)
+As the structure of Customer changed (HomeAddress field is gone) you must write a custom deserializer for it.
+Within the deserializer it is possible to get a **IShapeshifterReader** for a contained element, so you can access the fields of the Address type even if it is not there anymore:
+
+    [Deserializer("Customer", 3353377449)]
+    public static object DeserializerForOldVersion(IShapeshifterReader reader)
+    {
+        var builder = new InstanceBuilder<IndividualCustomer>();
+        var addressReader = reader.GetReader("HomeAddress");
+        var city = addressReader.Read<string>("City");
+        var zip = addressReader.Read<string>("Zip");
+        ...
+        builder.SetMember("FlatAddress", city + " " + zip + " " + street);
+        return builder.GetInstance();
+    }
 
 
