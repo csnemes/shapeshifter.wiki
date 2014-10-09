@@ -9,7 +9,9 @@ Shapeshifter's aim is to decrease this burden to a manageable size. It mostly wo
 See [Basics](https://github.com/csnemes/shapeshifter/wiki/Basics) for introduction.
 See [Advanced Topics](https://github.com/csnemes/shapeshifter/wiki/Advanced) and Documentation folder for details.
 
+##Dependencies
 
-
+For serialization Shapeshifter uses [Newtonsoft.Json](http://james.newtonking.com/json)
+The command line tool uses [CLAP](https://github.com/adrianaisemberg/CLAP)
 
 
