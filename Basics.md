@@ -3,14 +3,14 @@
 Define your serializable object graph using **DataContract** and **DataMember** attributes.
 
     [DataContract]
-    [Shapeshifter]
+    [ShapeshifterRoot]
     public class Customer
     {
         [DataMember]
         public string Name {get; set;}
     }
 
-Mark your root classes with **Shapeshifter** attribute. You only need to mark those classes that you feed into the serializer directly. Classes which are part of the serialization hierarchy required to have the **DataContract** attribute only.
+Mark your root classes with **ShapeshifterRoot** attribute. You only need to mark those classes that you feed into the serializer directly. Classes which are part of the serialization hierarchy required to have the **DataContract** attribute only.
 
 Create a Shapeshifter serializer and use the Serialize and Deserialize method.
 
@@ -30,7 +30,7 @@ Taking snapshot is easy with the command line tool snapshot.exe (There's a publi
 
     snapshot.exe add -N:V1 -i:bin\debug\*.dll
 
-This command parses all dll files in the bin\debug folder and looks for types marked with **Shapeshifter** attribute as roots for serialization (Types referenced within the root type does not need the **Shapeshifter** attribute). It creates a snapshot of their structure and stores it in the history file.
+This command parses all dll files in the bin\debug folder and looks for types marked with **ShapeshifterRoot** attribute as roots for serialization (Types referenced within the root type does not need the **ShapeshifterRoot** attribute). It creates a snapshot of their structure and stores it in the history file.
 Using the switch -w will calculate the snapshot, but it will not add to the history file.
 Using the switch -f lets you specify the history file.
 
@@ -47,7 +47,7 @@ If you ran the command with the -v verbose switch the original structure will be
 
 Now you have to write a custom deserializer for this old version in order to be able to read old records. Let us assume that the original Customer contained the Name, Address and the list of Orders.
 
-    [Shapeshifter()]
+    [ShapeshifterRoot]
     [DataContract]
     public class Customer
     {
@@ -58,7 +58,7 @@ Now you have to write a custom deserializer for this old version in order to be 
 
 In version 2 you figured out that you need to differentiate between individual and company clients. So you made Customer abstract and created IndividualCustomer class as a child of Customer.
 
-    [Shapeshifter()]
+    [ShapeshifterRoot]
     [DataContract]
     public class IndividualCustomer : Customer
     {
