@@ -35,4 +35,12 @@ When you choose this option you must tell Shapeshifter the location of the conve
 
     new ShapeshifterSerializer<MyClass>(new [] {typeof(TransformFromVersionOne)})
 
+##Creating custom serializers
+Usually it's better to let shapeshifter create the serializer for you based on attributes used, but there are some scenarios when it can be helpful to create custom serializers.
 
+###Serialize a class without a DataContract attribute
+
+###Serialize a tree of classes having a common ancestor without specifying serializer for each class separately
+
+###Serialize a tree of classes having a common generic ancestor without specifying serializer for each class separately
+ 
