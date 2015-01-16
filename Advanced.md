@@ -40,21 +40,22 @@ In V1.0 it was only possible to mark static methods with the **[Deserializer]** 
 
     public class DeserializerClass
     {
-	private string _slotToPassOverData;
+        private string _slotToPassOverData;
 
-	[Deserializer("InnerClass", 849758624)]
-	public object InnerClassDeserializer(IShapeshifterReader reader)
-	{
-	    _slotToPassOverData = reader.Read<string>("Value");
+        [Deserializer("InnerClass", 849758624)]
+        public object InnerClassDeserializer(IShapeshifterReader reader)
+        {
+            _slotToPassOverData = reader.Read<string>("Value");
             ...
-	}
+        }
 
-	[Deserializer("OtherInnerClass", 849758624)]
-	public object OtherInnerDeserializer(IShapeshifterReader reader)
-	{
-		return new OtherInnerClass() { Value = _slotToPassOverData };
-	}
+        [Deserializer("OtherInnerClass", 849758624)]
+        public object OtherInnerDeserializer(IShapeshifterReader reader)
+        {
+            return new OtherInnerClass() { Value = _slotToPassOverData };
+        }
     }
+
 
 ##Creating custom serializers
 Usually it's better to let shapeshifter create the serializer for you based on attributes used, but there are some scenarios when it can be helpful to create custom serializers.
