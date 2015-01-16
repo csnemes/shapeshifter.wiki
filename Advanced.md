@@ -35,6 +35,27 @@ When you choose this option you must tell Shapeshifter the location of the conve
 
     new ShapeshifterSerializer<MyClass>(new [] {typeof(TransformFromVersionOne)})
 
+##Static vs. instance custom deserializers
+In V1.0 it was only possible to mark static methods with the **[Deserializer]** attribute. From V1.1 instance method in a class with a public default constructor can also have the [Deserializer] attribute. When running the deserialization the serializer will create a single instance of the class for the length of the run (When running the deserializer again a new instance will be created). This can be useful if you want to exchange information between different deserializer methods. You just write the data into a field and read it later on.
+
+    public class DeserializerClass
+    {
+	private string _slotToPassOverData;
+
+	[Deserializer("InnerClass", 849758624)]
+	public object InnerClassDeserializer(IShapeshifterReader reader)
+	{
+	    _slotToPassOverData = reader.Read<string>("Value");
+            ...
+	}
+
+	[Deserializer("OtherInnerClass", 849758624)]
+	public object OtherInnerDeserializer(IShapeshifterReader reader)
+	{
+		return new OtherInnerClass() { Value = _slotToPassOverData };
+	}
+    }
+
 ##Creating custom serializers
 Usually it's better to let shapeshifter create the serializer for you based on attributes used, but there are some scenarios when it can be helpful to create custom serializers.
 
