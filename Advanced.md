@@ -93,3 +93,19 @@ This can be done by passing the list of assemblies which can contain a descendan
 
 ###Serialize a tree of classes having a common generic ancestor without specifying serializer for each class separately
  
+The method described just above also works for generic classes. Here you must have a separate class for each specific type, but this is not a problem as usually the serializer and deserializer methods are defined on the generic type.
+
+    public class MyBase<T>
+    {
+        [Serializer(typeof (MyBase<>), 1, ForAllDescendants = true)]
+        public static void SerializeAnyDescendant(IShapeshifterWriter writer, MyBase<T> item)
+        {
+        }
+
+        [Deserializer(typeof(MyBase<>), 1, ForAllDescendants = true)]
+        public static object DeserializeAnyDescendant(IShapeshifterReader reader, Type targetType)
+        {
+        }
+    }
+
+
