@@ -41,17 +41,17 @@ Usually it's better to let shapeshifter create the serializer for you based on a
 ###Serialize a class without a DataContract attribute
 If for some reason you cannot apply **[DataContract]** attribute on a class you are still to serialize it with the help of custom serializers. Custom serializers are static methods with a specific signature and the **[Serializer]** attribute applied on them.
 
-    [Serializer(typeof(MyClass))]
-    public static void Serializer(IShapeshifterWriter writer, MyClass itemToSerialize)
+    [Serializer(typeof(NonDataContractClass), 1)]
+    public static void Serializer(IShapeshifterWriter writer, NonDataContractClass itemToSerialize)
     {
         writer.Write("Value", itemToSerialize.Value);
     }
   
 The serializer will call this method for each MyClass instance and pass over an IShapeshifterWriter. You must use the writer to serialize the class.
 
-When only type specified for the **Serializer** attribute without a version number the serializer will always call the given method. If a version number is specified it will only be invoked for the specific version of the class to be serialized (This should be very exceptional.).
+You must specify a version number as the serializer cannot calculate the version number. Also it is your responsibility to change the version number if the serialized structure changes. Only one serializer can exist at a given time.
 
-The same approach also applies for the deserialization. The deserializer method gets a readed and must return the deserialized instance. Here specifying the version makes more sense as multiple versions can exist on the storage. When specifying what to deserialize you either use the type or the name of the class.
+The same approach also applies for the deserialization. The deserializer method gets a readed and must return the deserialized instance. You can specify multiple deserializers with different version numbers as multiple versions can exist on the storage.  When specifying what to deserialize you either use the type or the name of the class.
 
     [Deserializer(typeof(NonDataContractClass), 2)]
     private static NonDataContractClass DeserializerVersion2(IShapeshifterReader reader)
@@ -70,7 +70,22 @@ The same approach also applies for the deserialization. The deserializer method 
 ###Serialize a tree of classes having a common ancestor without specifying serializer for each class separately
 It might happen that you have a complex type hierarchy where you have a root type with all the serializable fields and a lot of child types where the difference is only behaviour. (Imagine a scenario where for type safety reasons we have a StringValueTypeBase type which wraps just a string value and a lot of child types like CustomerId, OrderId, CustomerName.) In such case you must handle the serialization and deserialization for each type separately. When it is done automatically it is not a problem. However if for some reason the root type is not serializable (missing DataContract attribute, etc.) you must create a custom serializer for each type separately. This is where the ForAllDescendants property of the **[Serializer]** and **[Deserializer]** attributes come in handy. When specified on one of these attributes the serializer will call the custom serializer/deserializer method for all descendants of the type specified.
 
+    [Serializer(typeof (MyBase), 1, ForAllDescendants = true)]
+    public static void SerializeAnyDescendant(IShapeshifterWriter writer, MyBase item)
+    {
+        writer.Write("MyKey", item.BaseProperty);
+    }
 
+This method will be called for all classes derived from MyBase.
+
+The deserializer method signature is slightly different as the serializer passes also the target type to the method. 
+
+    [Deserializer(typeof(MyBase), ForAllDescendants = true)]
+    public static object DeserializeAnyDescendant(IShapeshifterReader reader, Type targetType)
+    {
+    }
+
+One last step 
 
 ###Serialize a tree of classes having a common generic ancestor without specifying serializer for each class separately
  
