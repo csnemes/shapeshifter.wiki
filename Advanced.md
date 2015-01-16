@@ -85,7 +85,11 @@ The deserializer method signature is slightly different as the serializer passes
     {
     }
 
-One last step 
+One last step is to specify for the serializer where to look for descendant types. It is needed as the serializer must know all descendant types in advance to build up the corresponding serialization/deserialization mechanisms.  
+This can be done by passing the list of assemblies which can contain a descendant when constructing the serializer.
+
+    var serializer = new ShapeshifterSerializer<T>(new[] {Assembly.GetExecutingAssembly()});
+
 
 ###Serialize a tree of classes having a common generic ancestor without specifying serializer for each class separately
  
