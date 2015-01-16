@@ -66,7 +66,7 @@ In version 2 you figured out that you need to differentiate between individual a
         [DataMember] public Address HomeAddress { get; set; }
     }
 
-The custom deserializer is a static method conforming to a signature and holding the **Deserializer** attribute. 
+The custom deserializer is a method conforming to a signature and holding the **Deserializer** attribute. 
 
         [Deserializer("Customer", 3353377449)]
         public static object DeserializerForOldVersion(IShapeshifterReader reader)
