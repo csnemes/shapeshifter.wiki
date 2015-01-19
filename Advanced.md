@@ -36,7 +36,7 @@ When you choose this option you must tell Shapeshifter the location of the conve
     new ShapeshifterSerializer<MyClass>(new [] {typeof(TransformFromVersionOne)})
 
 ##Static vs. instance custom deserializers
-In V1.0 it was only possible to mark static methods with the **[Deserializer]** attribute. From V1.1 instance method in a class with a public default constructor can also have the [Deserializer] attribute. When running the deserialization the serializer will create a single instance of the class for the length of the run (When running the deserializer again a new instance will be created). This can be useful if you want to exchange information between different deserializer methods. You just write the data into a field and read it later on.
+In V1.0 it was only possible to mark static methods with the **[Deserializer]** attribute. From now on instance method in a class with a public default constructor can also have the [Deserializer] attribute. When running the deserialization the serializer will create a single instance of the class for the length of the run (When running the deserializer again a new instance will be created). This can be useful if you want to exchange information between different deserializer methods. You just write the data into a field and read it later on.
 
     public class DeserializerClass
     {
@@ -56,6 +56,25 @@ In V1.0 it was only possible to mark static methods with the **[Deserializer]** 
         }
     }
 
+There are two additional features related to instance custom deserializers. First if the class contains a public instance DeserializationEnding method without return value and parameter it will be called after the deserialized object tree is created. This can be a good place to run some fix-ups if necessary. To enable such fix-up the InstanceBuilder class can be configured to enable the modification of instance values after returning the instance.  
+
+    private InstanceBuilder _builderSaved;
+
+    [Deserializer("SomeClass", 849758624)]
+    public SomeClass SomeClassDeserializer(IShapeshifterReader reader)
+    {
+        var builder = new InstanceBuilder<SomeClass>(reader, true);        
+        ...
+        _builderSaved = builder;
+        return builder.GetInstance();
+    }
+
+    public void DeserializationEnding()
+    {
+        _builderSaved.SetMember("count", _count);
+    }
+
+This example shows a scenario where the count property of the SomeClass instance is only set at the end.
 
 ##Creating custom serializers
 Usually it's better to let shapeshifter create the serializer for you based on attributes used, but there are some scenarios when it can be helpful to create custom serializers.
@@ -129,5 +148,4 @@ The method described just above also works for generic classes. Here you must ha
         {
         }
     }
-
 
